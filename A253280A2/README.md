@@ -25,7 +25,8 @@ Concretely:
 |---|---|
 | `lake build A253280A2` | everything below |
 | `lake build A253280A2.Main` | `thm:main`, i.e. `a(2) = 9` |
-| `lake build A253280A2.Audit` | axiom audit (`#print axioms`) |
+| `lake build A253280A2.Audit` | the audit module (prints each footprint while elaborating) |
+| `lake env lean A253280A2/Audit.lean` | run the audit directly, without touching `.lake` |
 
 The audit prints the axiom footprint of each main result; it should list only the standard
 axioms (a subset of)
@@ -66,6 +67,6 @@ This package declares `allowNonModules = true`: its files are written in Lean's 
 
 ## License
 
-Apache License 2.0, see [`LICENSE`](LICENSE).
+Apache License 2.0, see [`LICENSE`](../LICENSE).
 
 Copyright 2026 Zichang Wang.

@@ -4,11 +4,12 @@
 Lean 4 formalization of
 
   "An Elementary Proof of a(2) = 9 and the Factor Threshold B = 62 for OEIS A253280"
-  (source `A253280_a2_paper.tex`).
 
-This directory is a self-contained package: it carries its own `lakefile.toml`,
-`lean-toolchain` and `lake-manifest.json`, and its modules use the `A253280A2.*`
-prefix, so the directory can be copied out and built on its own.
+(the paper text itself is not part of this repository).
+
+Its modules use the `A253280A2.*` prefix; the repository root carries the shared
+`lakefile.toml`, `lean-toolchain` and `lake-manifest.json`, and this file is the root
+module of the library.
 
 ## File layout (by paper section)
 

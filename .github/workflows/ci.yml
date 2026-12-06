@@ -15,24 +15,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Builds the library and runs leanprover-community/axiom-audit over every
+      # declaration under the root namespace, with the default allowlist
+      # `propext, Classical.choice, Quot.sound`. This catches sorryAx,
+      # Lean.ofReduceBool (native_decide) and home-rolled axioms.
       - uses: leanprover/lean-action@v1
         with:
           build-args: "A253280A2"
+          axiom-audit: "true"
+          axiom-audit-root: "A253280A2"
 
       # Only tracked sources: `git grep` never looks into .lake/, whose Mathlib
       # test suites (MathlibTest/, AesopTest/, BatteriesTest/, ...) contain
-      # deliberate `sorry`s.
+      # deliberate `sorry`s. `shell: bash` enables `-eo pipefail`.
       - name: No unfinished proofs
+        shell: bash
         run: |
           if git grep -nE '\b(sorry|admit)\b' -- '*.lean'; then
             echo "::error::found sorry/admit in tracked Lean sources"
             exit 1
           fi
 
-      - name: Axiom audit
-        run: |
-          lake env lean A253280A2/Audit.lean 2>&1 | tee audit.log
-          if grep -Eq 'sorryAx|ofReduceBool|trustCompiler' audit.log; then
-            echo "::error::a main result depends on a non-standard axiom"
-            exit 1
-          fi
+      - name: Axiom footprints of the main results
+        shell: bash
+        run: lake env lean A253280A2/Audit.lean
