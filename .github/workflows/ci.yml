@@ -19,12 +19,20 @@ jobs:
         with:
           build-args: "A253280A2"
 
+      # Only tracked sources: `git grep` never looks into .lake/, whose Mathlib
+      # test suites (MathlibTest/, AesopTest/, BatteriesTest/, ...) contain
+      # deliberate `sorry`s.
       - name: No unfinished proofs
         run: |
-          if grep -rnE --include='*.lean' '\b(sorry|admit)\b' . ; then
-            echo "::error::found sorry/admit in Lean sources"
+          if git grep -nE '\b(sorry|admit)\b' -- '*.lean'; then
+            echo "::error::found sorry/admit in tracked Lean sources"
             exit 1
           fi
 
       - name: Axiom audit
-        run: lake env lean A253280A2/Audit.lean
+        run: |
+          lake env lean A253280A2/Audit.lean 2>&1 | tee audit.log
+          if grep -Eq 'sorryAx|ofReduceBool|trustCompiler' audit.log; then
+            echo "::error::a main result depends on a non-standard axiom"
+            exit 1
+          fi
