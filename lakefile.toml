@@ -1,0 +1,21 @@
+name = "lean-formalizations"
+version = "0.1.0"
+keywords = ["math", "formalization", "lean4"]
+defaultTargets = ["A253280A2"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+# This repository does not use mathlib's copyright / module-docstring header convention.
+linter.style.header = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+version = "git#v4.36.0"
+
+[[lean_lib]]
+name = "A253280A2"
+allowNonModules = true

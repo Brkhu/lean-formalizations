@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "A253280A2"
+
+      - name: No unfinished proofs
+        run: |
+          if grep -rnE --include='*.lean' '\b(sorry|admit)\b' . ; then
+            echo "::error::found sorry/admit in Lean sources"
+            exit 1
+          fi
+
+      - name: Axiom audit
+        run: lake env lean A253280A2/Audit.lean
